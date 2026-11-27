@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ClientType {
+  web_pwa
+  extension
+}
+
+model User {
+  id             String          @id @default(uuid()) @db.Uuid
+  email          String          @unique
+  oidcSubject    String          @unique @map("oidc_subject")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  devices        Device[]
+  sessions       Session[]
+  vault          Vault?
+  securityEvents SecurityEvent[]
+
+  @@map("users")
+}
+
+model Device {
+  id             String          @id @default(uuid()) @db.Uuid
+  userId         String          @map("user_id") @db.Uuid
+  label          String
+  clientType     ClientType      @map("client_type")
+  deviceInfo     Json?           @map("device_info") @db.JsonB
+  lastSeenAt     DateTime        @default(now()) @map("last_seen_at")
+  revokedAt      DateTime?       @map("revoked_at")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions       Session[]
+  securityEvents SecurityEvent[]
+
+  @@index([userId])
+  @@map("devices")
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  deviceId  String    @map("device_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device    Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([deviceId])
+  @@map("sessions")
+}
+
+model Vault {
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String        @unique @map("user_id") @db.Uuid
+  cryptoVersion   Int           @map("crypto_version")
+  kdfSalt         Bytes         @map("kdf_salt")
+  kdfParams       Json          @map("kdf_params") @db.JsonB
+  wrappedVek      Bytes         @map("wrapped_vek")
+  wrappedVekNonce Bytes         @map("wrapped_vek_nonce")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  records         VaultRecord[]
+  backups         VaultBackup[]
+
+  @@map("vaults")
+}
+
+model VaultRecord {
+  id            String   @id @db.Uuid
+  vaultId       String   @map("vault_id") @db.Uuid
+  ciphertext    Bytes
+  nonce         Bytes
+  cryptoVersion Int      @map("crypto_version")
+  schemaVersion Int      @map("schema_version")
+  revision      Int      @default(1)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  vault         Vault    @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+
+  @@index([vaultId])
+  @@map("vault_records")
+}
+
+model VaultBackup {
+  id               String   @id @default(uuid()) @db.Uuid
+  vaultId          String   @map("vault_id") @db.Uuid
+  snapshotBlob     Bytes    @map("snapshot_blob")
+  byteSize         Int      @map("byte_size")
+  ciphertextSha256 String   @map("ciphertext_sha256")
+  backupVersion    Int      @map("backup_version")
+  createdAt        DateTime @default(now()) @map("created_at")
+  vault            Vault    @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+
+  @@index([vaultId, createdAt(sort: Desc)])
+  @@map("vault_backups")
+}
+
+model SecurityEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  deviceId      String?  @map("device_id") @db.Uuid
+  eventType     String   @map("event_type")
+  eventMetadata Json?    @map("event_metadata") @db.JsonB
+  createdAt     DateTime @default(now()) @map("created_at")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device        Device?  @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("security_events")
+}

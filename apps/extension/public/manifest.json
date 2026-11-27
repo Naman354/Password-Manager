@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Personal Vault (M1 Shell)",
+  "version": "0.1.0",
+  "description": "Private local-first password and secrets manager extension shell (M1).",
+  "permissions": ["activeTab", "storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Personal Vault"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none';"
+  }
+}

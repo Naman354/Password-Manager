@@ -1,0 +1,108 @@
+:root {
+  --bg-canvas: #0f131a;
+  --bg-surface: #171d27;
+  --bg-surface-elevated: #1f2735;
+  --border-subtle: #2b3547;
+  --text-primary: #eef2f7;
+  --text-secondary: #9aa7bd;
+  --accent-primary: #4f8cff;
+  --accent-dev: #9b7bff;
+  --status-ok: #2ebd85;
+  --status-warn: #f0b429;
+  --status-danger: #f05252;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+.v-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+.v-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+}
+
+.v-badge--ok {
+  color: var(--status-ok);
+  border-color: rgba(46, 189, 133, 0.35);
+}
+
+.v-badge--warn {
+  color: var(--status-warn);
+  border-color: rgba(240, 180, 41, 0.35);
+}
+
+.v-badge--danger {
+  color: var(--status-danger);
+  border-color: rgba(240, 82, 82, 0.35);
+}
+
+.v-btn {
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  padding: 0.45rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.v-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.v-btn--primary {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.v-mode-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.v-mode-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.v-mode-toggle button[aria-pressed='true'] {
+  background: var(--accent-primary);
+  color: #ffffff;
+}
