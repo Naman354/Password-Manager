@@ -6,7 +6,7 @@ All contributors and coding agents must follow these rules across every mileston
 
 ---
 
-## 1. Product & Scope Boundaries
+## 1. Product & Scope-Boundaries
 
 - **Deployment model:** Private, local-first personal deployment. Scope all data by user ID from day one, but **do not** build multi-tenant SaaS, billing, teams, or organization administration.
 - **Target browsers:** Chromium-based browsers for desktop PWA and MV3 extension, with **explicit testing on Brave** alongside standard Chromium/Chrome.
